@@ -593,9 +593,9 @@ function catPhotoJpeg(string $photo): ?array {
 
 /* Catalogue client : bracelets 5 000 F / 10 000 F + coques + antichocs en stock pour une taille de montre */
 function catClientSizes(): array {
-    return ['38' => ['38', 'A'], '40' => ['40', 'A'], '41' => ['41', 'A'], '42' => ['42', 'A'], '42s10' => ['42', 'B'], '44' => ['44', 'B'], '45' => ['45', 'B'], '46' => ['46', 'B'], '49' => ['49', 'B']];
+    return ['38' => ['38', 'A'], '40' => ['40', 'A'], '41' => ['41', 'A'], '42' => ['42', 'B'], '42s10' => ['42', 'A'], '44' => ['44', 'B'], '45' => ['45', 'B'], '46' => ['46', 'B'], '49' => ['49', 'B']];
 }
-function catClientSections(PDO $pdo, string $n, string $grp): array {
+function catClientSections(PDO $pdo, string $n, string $grp, bool $s10 = false): array {
     $br5 = []; $br10 = []; $co = []; $ac = [];
     foreach (load($pdo, 'products') as $p) {
         if ((int)($p['stock'] ?? 0) <= 0) { continue; }
@@ -603,7 +603,6 @@ function catClientSections(PDO $pdo, string $n, string $grp): array {
         $szRaw = preg_replace('/\s+/', '', (string)($p['size'] ?? '')); $nums = wooNums($szRaw);
         $price = (int)wooPrice((float)($p['price'] ?? 0));
         $g = (string)($p['g'] ?? $p['id']);
-        $s10 = ($n === '42' && $grp === 'B'); /* 42 mm série 10 : jamais les articles étiquetés 42 seul (42 classique) */
         $m = ['name' => (string)($p['name'] ?? ''), 'color' => (string)($p['color'] ?? ''), 'photo' => (string)($p['photo'] ?? ''), 'price' => $price];
         if ($cat === 'Bracelet' || $cat === 'Bracelet femme') {
             if (count($nums) > 1) { $ok = $grp === 'A' ? in_array('38', $nums, true) : in_array('44', $nums, true); }
@@ -1083,7 +1082,7 @@ switch ($r) {
         if (!isset($defs[$k])) { fail('Taille inconnue.'); }
         @ini_set('memory_limit', '512M'); @set_time_limit(120);
         [$n, $grp] = $defs[$k];
-        $secs = catClientSections($pdo, $n, $grp); $cnt = 0; foreach ($secs as $s) { $cnt += count($s['models']); }
+        $secs = catClientSections($pdo, $n, $grp, $k === '42s10'); $cnt = 0; foreach ($secs as $s) { $cnt += count($s['models']); }
         if ($cnt === 0) { fail('Aucun article en stock pour cette taille.'); }
         $lg = logoAlpha() ?: logoJpeg();
         $pdf = buildCatalogueClient($secs, $k === '42s10' ? '42 mm (série 10)' : $n . ' mm', $lg);
