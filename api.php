@@ -603,14 +603,15 @@ function catClientSections(PDO $pdo, string $n, string $grp): array {
         $szRaw = preg_replace('/\s+/', '', (string)($p['size'] ?? '')); $nums = wooNums($szRaw);
         $price = (int)wooPrice((float)($p['price'] ?? 0));
         $g = (string)($p['g'] ?? $p['id']);
+        $s10 = ($n === '42' && $grp === 'B'); /* 42 mm série 10 : jamais les articles étiquetés 42 seul (42 classique) */
         $m = ['name' => (string)($p['name'] ?? ''), 'color' => (string)($p['color'] ?? ''), 'photo' => (string)($p['photo'] ?? ''), 'price' => $price];
         if ($cat === 'Bracelet' || $cat === 'Bracelet femme') {
             if (count($nums) > 1) { $ok = $grp === 'A' ? in_array('38', $nums, true) : in_array('44', $nums, true); }
-            else { $ok = in_array($n, $nums, true); }
+            else { $ok = in_array($n, $nums, true) && !$s10; }
             if (!$ok) { continue; }
             if ($price >= 10000) { $br10[$g] = $m; } else { $br5[$g] = $m; }
         } elseif ($cat === 'Coque' || $cat === 'Antichoc') {
-            if (!($szRaw === '' || in_array($n, $nums, true))) { continue; }
+            if (!($szRaw === '' || (in_array($n, $nums, true) && !$s10))) { continue; }
             if ($cat === 'Coque') { $co[$g] = $m; } else { $ac[$g] = $m; }
         }
     }
